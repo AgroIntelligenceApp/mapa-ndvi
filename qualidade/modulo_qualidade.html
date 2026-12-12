@@ -92,14 +92,26 @@
 
     try {
 
+        // CONFIGURAÇÃO SUPABASE
+        // Chave conferida com dashboard.html e index.html.
+
+        const SUPABASE_URL =
+            'https://keiydgyountsuzjybsng.supabase.co';
+
+        const SUPABASE_ANON_KEY =
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtlaXlkZ3lvdW50c3V6anlic25nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1ODY1MTksImV4cCI6MjA5ODE2MjUxOX0.Cd3TqUBZsNWV00AZGkrElJVmNlWPccDgtl-n95BVwjg';
+
         const sb = supabase.createClient(
-            'https://keiydgyountsuzjybsng.supabase.co',
-            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJrZWl5ZGd5b3VudHN1emp5YnNuZyIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzgyNTg2NTE5LCJleHAiOjIwOTgxNjI1MTl9.Cd3TqUBZsNWV00AZGkrElJVmNlWPccDgtl-n95BVwjg'
+            SUPABASE_URL,
+            SUPABASE_ANON_KEY
         );
 
-        // 1. Verificar sessão
-        const { data: { session }, error: sessionError } =
-            await sb.auth.getSession();
+        // 1. VERIFICAR SESSÃO
+
+        const {
+            data: { session },
+            error: sessionError
+        } = await sb.auth.getSession();
 
         if (sessionError) throw sessionError;
 
@@ -108,16 +120,23 @@
             return;
         }
 
-        // 2. Identificar usuário
+        // 2. IDENTIFICAR USUÁRIO
+
         const whatsapp = (session.user.email || '')
             .replace(/@app\.ndvi$/i, '');
 
         if (!whatsapp) {
-            throw new Error('Não foi possível identificar o usuário.');
+            throw new Error(
+                'Não foi possível identificar o usuário.'
+            );
         }
 
-        // 3. Buscar vínculo do usuário com o cliente
-        const { data: usuario, error: usuarioError } = await sb
+        // 3. BUSCAR VÍNCULO NA TABELA USUARIOS
+
+        const {
+            data: usuario,
+            error: usuarioError
+        } = await sb
             .from('usuarios')
             .select('cliente_id')
             .eq('whatsapp', whatsapp)
@@ -127,10 +146,14 @@
 
         let clienteId = usuario?.cliente_id;
 
-        // 4. Caso não encontre em usuarios, procurar em clientes
+        // 4. CASO NÃO ENCONTRE, BUSCAR NA TABELA CLIENTES
+
         if (!clienteId) {
 
-            const { data: clienteDireto, error: clienteError } = await sb
+            const {
+                data: clienteDireto,
+                error: clienteError
+            } = await sb
                 .from('clientes')
                 .select('id, mod_qualidade')
                 .eq('whatsapp', whatsapp)
@@ -139,14 +162,20 @@
             if (clienteError) throw clienteError;
 
             if (!clienteDireto) {
-                throw new Error('Cliente vinculado ao usuário não encontrado.');
+                throw new Error(
+                    'Cliente vinculado ao usuário não encontrado.'
+                );
             }
 
             clienteId = clienteDireto.id;
         }
 
-        // 5. Verificar permissão do módulo
-        const { data: cliente, error: permissaoError } = await sb
+        // 5. VALIDAR PERMISSÃO DO MÓDULO
+
+        const {
+            data: cliente,
+            error: permissaoError
+        } = await sb
             .from('clientes')
             .select('id, mod_qualidade')
             .eq('id', clienteId)
@@ -155,11 +184,16 @@
         if (permissaoError) throw permissaoError;
 
         if (cliente.mod_qualidade !== true) {
-            bloquearAcesso('Módulo não habilitado para este cliente.');
+
+            bloquearAcesso(
+                'Módulo não habilitado para este cliente.'
+            );
+
             return;
         }
 
-        // 6. Acesso autorizado
+        // 6. ACESSO AUTORIZADO
+
         status.textContent = 'Acesso autorizado.';
         status.className = 'status ok';
 
@@ -170,7 +204,10 @@
 
     } catch (error) {
 
-        console.error('Erro no módulo Qualidade:', error);
+        console.error(
+            'Erro no módulo Qualidade:',
+            error
+        );
 
         bloquearAcesso(
             error.message || 'Falha ao validar acesso.'
