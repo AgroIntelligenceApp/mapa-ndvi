@@ -21,7 +21,7 @@ async function init(){
   if(!cached)throw new Error('Contexto do cliente ainda não foi armazenado. Abra este módulo com internet antes de ir ao campo.');
   ctx=cached;
  }else{
-  const whatsapp=(session.user.email||'').replace(/@app\\.ndvi$/i,'');
+  const whatsapp=(session.user.email||'').replace(/@app\.ndvi$/i,'');
   let {data:u,error:ue}=await sb.from('usuarios').select('cliente_id,nome').eq('whatsapp',whatsapp).maybeSingle();if(ue)throw ue;
   let clientId=u?.cliente_id||null,nome=u?.nome||'';
   if(!clientId){const {data:c,error}=await sb.from('clientes').select('id,nome,mod_qualidade').eq('whatsapp',whatsapp).maybeSingle();if(error)throw error;if(c){clientId=c.id;nome=c.nome||'';if(c.mod_qualidade!==true)throw new Error('Módulo Qualidade Agrícola não habilitado.');}}
