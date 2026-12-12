@@ -1,3 +1,184 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="plantio/plantio.css"><title>Qualidade Agrícola | Agro Intelligence</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body><header><a class="brand" href="../dashboard.html">AGRO <span>INTELLIGENCE</span></a><a class="btn ghost" href="../dashboard.html">Voltar ao painel</a></header><main class="wrap"><div class="heading"><div><div class="eyebrow">Módulo agronômico</div><h1>Qualidade Agrícola</h1><p class="sub">Acompanhamento de operações de plantio e colheita.</p></div></div><section class="panel"><div class="eyebrow">Frente de Plantio</div><h2 style="margin:8px 0">Avaliações georreferenciadas</h2><p class="muted">Lançamento offline, GPS, médias por talhão, relatórios e mapa de calor.</p><div class="navcards" style="margin-top:18px"><a class="navcard" href="plantio/lancamentos.html"><b>📍 Lançamento de avaliações</b><p>Coleta no campo com GPS e armazenamento offline.</p></a><a class="navcard" href="plantio/resumo.html"><b>📊 Resumo por talhão</b><p>Médias de todos os pontos avaliados.</p></a><a class="navcard" href="plantio/relatorios.html"><b>📑 Relatórios</b><p>Consulta, impressão e exportação CSV.</p></a><a class="navcard" href="plantio/mapa_calor.html"><b>🗺️ Mapa de calor</b><p>Distribuição espacial das avaliações.</p></a></div></section><div id="status" class="status">Validando acesso…</div></main><script>
-(async()=>{try{const sb=supabase.createClient('https://keiydgyountsuzjybsng.supabase.co','eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtlaXlkZ3lvdW50c3V6anlic25nIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODI1ODY1MTksImV4cCI6MjA5ODE2MjUxOX0.Cd3TqUBZsNWV00AZGkrElJVmNlWPccDgtl-n95BVwjg');const{data:{session}}=await sb.auth.getSession();if(!session){location.href='../index.html';return;}const w=(session.user.email||'').replace(/@app\\.ndvi$/i,'');let{data:u}=await sb.from('usuarios').select('cliente_id').eq('whatsapp',w).maybeSingle();let id=u?.cliente_id;if(!id){const{data:c}=await sb.from('clientes').select('id,mod_qualidade').eq('whatsapp',w).maybeSingle();id=c?.id;if(c?.mod_qualidade!==true)throw new Error('Módulo não habilitado para este cliente.');}const{data:c,error}=await sb.from('clientes').select('mod_qualidade').eq('id',id).single();if(error)throw error;if(c?.mod_qualidade!==true)throw new Error('Módulo não habilitado para este cliente.');document.getElementById('status').textContent='Acesso autorizado.';document.getElementById('status').className='status ok';}catch(e){document.getElementById('status').textContent=e.message||'Falha ao validar acesso.';document.getElementById('status').className='status error';document.querySelectorAll('.navcard').forEach(a=>a.style.pointerEvents='none');}})();
-</script></body></html>
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+
+    <link rel="stylesheet" href="plantio/plantio.css">
+    <title>Qualidade Agrícola | Agro Intelligence</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+<header>
+    <a class="brand" href="../dashboard.html">
+        AGRO <span>INTELLIGENCE</span>
+    </a>
+    <a class="btn ghost" href="../dashboard.html">Voltar ao painel</a>
+</header>
+
+<main class="wrap">
+
+    <div class="heading">
+        <div>
+            <div class="eyebrow">Módulo agronômico</div>
+            <h1>Qualidade Agrícola</h1>
+            <p class="sub">
+                Acompanhamento de operações de plantio e colheita.
+            </p>
+        </div>
+    </div>
+
+    <section class="panel">
+        <div class="eyebrow">Frente de Plantio</div>
+
+        <h2 style="margin:8px 0">
+            Avaliações georreferenciadas
+        </h2>
+
+        <p class="muted">
+            Lançamento offline, GPS, médias por talhão,
+            relatórios e mapa de calor.
+        </p>
+
+        <div class="navcards" style="margin-top:18px">
+
+            <a class="navcard" href="plantio/lancamentos.html">
+                <b>📍 Lançamento de avaliações</b>
+                <p>Coleta no campo com GPS e armazenamento offline.</p>
+            </a>
+
+            <a class="navcard" href="plantio/resumo.html">
+                <b>📊 Resumo por talhão</b>
+                <p>Médias de todos os pontos avaliados.</p>
+            </a>
+
+            <a class="navcard" href="plantio/relatorios.html">
+                <b>📑 Relatórios</b>
+                <p>Consulta, impressão e exportação CSV.</p>
+            </a>
+
+            <a class="navcard" href="plantio/mapa_calor.html">
+                <b>🗺️ Mapa de calor</b>
+                <p>Distribuição espacial das avaliações.</p>
+            </a>
+
+        </div>
+    </section>
+
+    <div id="status" class="status">
+        Validando acesso...
+    </div>
+
+</main>
+
+<script>
+(async function () {
+
+    const status = document.getElementById('status');
+
+    function bloquearAcesso(mensagem) {
+        status.textContent = mensagem;
+        status.className = 'status error';
+
+        document.querySelectorAll('.navcard').forEach(link => {
+            link.style.pointerEvents = 'none';
+            link.style.opacity = '0.45';
+        });
+    }
+
+    try {
+
+        const sb = supabase.createClient(
+            'https://keiydgyountsuzjybsng.supabase.co',
+            'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXAiLCJyZWYiOiJrZWl5ZGd5b3VudHN1emp5YnNuZyIsInJvbGUiOiJhbm9uIiwiaWF0IjoxNzgyNTg2NTE5LCJleHAiOjIwOTgxNjI1MTl9.Cd3TqUBZsNWV00AZGkrElJVmNlWPccDgtl-n95BVwjg'
+        );
+
+        // 1. Verificar sessão
+        const { data: { session }, error: sessionError } =
+            await sb.auth.getSession();
+
+        if (sessionError) throw sessionError;
+
+        if (!session) {
+            window.location.href = '../index.html';
+            return;
+        }
+
+        // 2. Identificar usuário
+        const whatsapp = (session.user.email || '')
+            .replace(/@app\.ndvi$/i, '');
+
+        if (!whatsapp) {
+            throw new Error('Não foi possível identificar o usuário.');
+        }
+
+        // 3. Buscar vínculo do usuário com o cliente
+        const { data: usuario, error: usuarioError } = await sb
+            .from('usuarios')
+            .select('cliente_id')
+            .eq('whatsapp', whatsapp)
+            .maybeSingle();
+
+        if (usuarioError) throw usuarioError;
+
+        let clienteId = usuario?.cliente_id;
+
+        // 4. Caso não encontre em usuarios, procurar em clientes
+        if (!clienteId) {
+
+            const { data: clienteDireto, error: clienteError } = await sb
+                .from('clientes')
+                .select('id, mod_qualidade')
+                .eq('whatsapp', whatsapp)
+                .maybeSingle();
+
+            if (clienteError) throw clienteError;
+
+            if (!clienteDireto) {
+                throw new Error('Cliente vinculado ao usuário não encontrado.');
+            }
+
+            clienteId = clienteDireto.id;
+        }
+
+        // 5. Verificar permissão do módulo
+        const { data: cliente, error: permissaoError } = await sb
+            .from('clientes')
+            .select('id, mod_qualidade')
+            .eq('id', clienteId)
+            .single();
+
+        if (permissaoError) throw permissaoError;
+
+        if (cliente.mod_qualidade !== true) {
+            bloquearAcesso('Módulo não habilitado para este cliente.');
+            return;
+        }
+
+        // 6. Acesso autorizado
+        status.textContent = 'Acesso autorizado.';
+        status.className = 'status ok';
+
+        document.querySelectorAll('.navcard').forEach(link => {
+            link.style.pointerEvents = 'auto';
+            link.style.opacity = '1';
+        });
+
+    } catch (error) {
+
+        console.error('Erro no módulo Qualidade:', error);
+
+        bloquearAcesso(
+            error.message || 'Falha ao validar acesso.'
+        );
+    }
+
+})();
+</script>
+
+</body>
+</html>
