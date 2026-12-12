@@ -1,0 +1,10 @@
+{
+  "name": "Agro Intelligence - Qualidade Agrícola",
+  "short_name": "Agro Qualidade",
+  "start_url": "./lancamentos.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#07130c",
+  "theme_color": "#07130c",
+  "description": "Avaliações de plantio offline e georreferenciadas."
+}
